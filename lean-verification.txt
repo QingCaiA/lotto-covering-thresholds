@@ -1,0 +1,62 @@
+Formal verification of three-hit covering thresholds
+2026-12-12
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Mathlib c44e0c8ee63ca166450922a373c7409c5d26b00b
+
+$ lake build
+Build completed successfully.
+
+$ lake env lean Audit.lean
+Lotto.threshold {v k r b : ℕ} (hk : 3 ≤ k) (hr : 2 ≤ r) (hb : 1 ≤ b) (hbr : b ≤ r + 2) (hkv : k ≤ v) (hm : 2 * r ≤ v) :
+  AtMost v k b (2 * r) ↔ v ≤ bound k r b
+Lotto.extension_threshold {v k r : ℕ} (hk : 3 ≤ k) (hr : 2 ≤ r) (hkv : k ≤ v) (hm : 2 * r ≤ v) :
+  let G := (r - 2) * k + (9 * k + 1) / 5;
+  (v ≤ G → AtMost v k (r + 3) (2 * r)) ∧ (100 ≤ k → (AtMost v k (r + 3) (2 * r) ↔ v ≤ G))
+Lotto.five_iff {v k : ℕ} (hk : 3 ≤ k) (hkv : k ≤ v) (hm : 6 ≤ v) : AtMost v k 5 6 ↔ v ≤ (8 * k + 1) / 3
+Lotto.five_minimum_iff {v k : ℕ} (hk : 3 ≤ k) (hkv : k ≤ v) (hm : 6 ≤ v) :
+  Minimum v k 5 6 ↔ (5 * k + 1) / 2 < v ∧ v ≤ (8 * k + 1) / 3
+Lotto.six_interval {v k : ℕ} (hk : 3 ≤ k) (hkv : k ≤ v) (hm : 6 ≤ v) (lo : (8 * k + 1) / 3 < v)
+  (hi : v ≤ (14 * k + 1) / 5) : Minimum v k 6 6
+Lotto.minimum29 : Minimum 29 11 5 6
+Lotto.minimum30 : Minimum 30 11 6 6
+Lotto.minimum31 : Minimum 31 11 6 6
+Lotto.witness31_valid :
+  (∀ (i : Fin 6), witness31 i ⊆ (Finset.range 32).erase 0 ∧ (witness31 i).card = 11) ∧
+    ∀ D ⊆ (Finset.range 32).erase 0, D.card = 6 → ∃ i, 3 ≤ (D ∩ witness31 i).card
+Lotto.threshold uses [propext, Quot.sound, Classical.choice]
+Lotto.extension_threshold uses [propext, Quot.sound, Classical.choice]
+Lotto.not_minimum_r uses [propext, Quot.sound, Classical.choice]
+Lotto.extra_interval uses [propext, Quot.sound, Classical.choice]
+Lotto.five_iff uses [propext, Quot.sound, Classical.choice]
+Lotto.five_minimum_iff uses [propext, Quot.sound, Classical.choice]
+Lotto.six_interval uses [propext, Quot.sound, Classical.choice]
+Lotto.minimum29 uses [propext, Quot.sound, Classical.choice]
+Lotto.minimum30 uses [propext, Quot.sound, Classical.choice]
+Lotto.minimum31 uses [propext, Quot.sound, Classical.choice]
+Lotto.witness31_valid uses [propext, Quot.sound, Classical.choice]
+Lotto.Search.runFive uses [propext]
+Lotto.Search.runSix uses [propext]
+All six rows of witness-31.txt match the proved design.
+
+$ lake env lean --run Replay.lean
+Replaying 15 modules with 348 theorem declarations
+Checked Lotto.Basic
+Checked Lotto.Construct
+Checked Lotto.Five
+Checked Lotto.Reduction
+Checked Lotto.Four
+Checked Lotto.Exact
+Checked Lotto.Symmetry
+Checked Lotto.Model
+Checked Lotto.Encode
+Checked Lotto.Checker
+Checked Lotto.Cert5
+Checked Lotto.Cert6
+Checked Lotto.Results
+Checked Lotto.Witness
+Checked Lotto
+Kernel replay passed.
+
+$ python reproduce_trees.py
+Cert5.lean: tree5 matches exactly (312 splits)
+Cert6.lean: tree6 matches exactly (507 splits)

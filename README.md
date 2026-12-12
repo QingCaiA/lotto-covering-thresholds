@@ -2,9 +2,11 @@
 
 **31 个号码，每注选 11 个，任意开出 6 个时，至少要买多少注才能保证有一注命中至少 3 个？答案是 6 注。** 号码总数降到 30 时仍需 6 注，降到 29 时只需 5 注。
 
-[一般定理与证明（英文）](proof.md) · [较大注长的推广（英文）](extension.md) · [六注方案](witness-31.txt) · [复现结果](verification.txt)
+[Lean 形式化证明](FORMAL.md) · [一般定理（英文）](proof.md) · [推广定理（英文）](extension.md) · [六注方案](witness-31.txt) · [枚举结果](verification.txt)
 
-> Research note · 2026-12-12 · AI-generated and computationally checked. No claim of historical priority or peer review. The main theorem gives exact feasibility thresholds for three hits, draw size $2r$, and at most $r+2$ blocks. A separate argument handles $r+3$ blocks for $k\ge100$.
+**主定理和推广定理均已通过 Lean 4.19.0 内核检查。** [最终命题](Lotto/Results.lean)直接量化所有符合条件的有限集合族。[公理审计](Audit.lean)和[内核重放](Replay.lean)可独立运行。部分证明采用与英文笔记不同的论证，详见[命题对照](FORMAL.md)。
+
+> Research note · 2026-12-12 · AI-generated. Both threshold theorems are [formalized in Lean](FORMAL.md). No claim of historical priority or peer review. The main theorem gives exact feasibility thresholds for three hits, draw size $2r$, and at most $r+2$ blocks. A separate argument handles $r+3$ blocks for $k\ge100$.
 
 ## 公开问题与本次结果
 
@@ -77,7 +79,16 @@ $$
 
 ## 如何复核
 
-在项目目录使用 Python 3.10 或更高版本，无须安装第三方包。
+**验证一般证明。** 安装 Lean 工具链管理器 elan 后，在仓库根目录运行以下命令。项目已固定 Lean 与 Mathlib 版本。
+
+~~~bash
+lake exe cache get
+lake build
+lake env lean Audit.lean
+lake env lean --run Replay.lean
+~~~
+
+**复查具体枚举。** 在项目目录使用 Python 3.10 或更高版本，无须安装第三方包。
 
 ~~~bash
 python designs.py
